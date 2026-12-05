@@ -1,0 +1,53 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bisemutium}[2026/12/05 v1.0 mathematical flowers in the empty parts of a page]
+
+\RequirePackage{iftex}
+\newif\ifbisemutium@on \bisemutium@ontrue
+\newcommand\bisemutiumoff{\global\bisemutium@onfalse}
+\newcommand\bisemutiumon{\global\bisemutium@ontrue}
+\def\bisemutium@header@height{80pt}
+\def\bisemutium@divider@height{40pt}
+\def\bisemutium@meadow@height{120pt}
+
+\ifluatex
+  \directlua{bisemutium = dofile(kpse.find_file("bisemutium.lua", "tex"))}
+  \newcommand\bisemutiumsetup[1]{\directlua{bisemutium.setup("\luaescapestring{\detokenize{#1}}")}}
+  \protected\def\bisemutiumbanner{\directlua{bisemutium.chapter()}\nobreak}
+  \protected\def\bisemutiumsprig{\directlua{bisemutium.mark("sprig")}}
+  \protected\def\bisemutium@area#1#2{\par\nointerlineskip
+    \vbox to\dimexpr#2\relax{\hbox{\directlua{bisemutium.mark("#1", \number\linewidth, \number\dimexpr#2\relax)}}\vss}\par}
+  \newcommand\bisemutiumheader[1][\bisemutium@header@height]{\bisemutium@area{header}{#1}}
+  \newcommand\bisemutiumdivider[1][\bisemutium@divider@height]{\par\addvspace{\medskipamount}\bisemutium@area{divider}{#1}\addvspace{\medskipamount}}
+  \newcommand\bisemutiummeadow[1][\bisemutium@meadow@height]{\bisemutium@area{meadow}{#1}}
+  \protected\def\bisemutium@heading#1{\directlua{bisemutium.heading("#1")}}
+  \AtBeginDocument{%
+    \@ifundefined{@makechapterhead}{}{%
+      \let\bisemutium@makechapterhead\@makechapterhead
+      \def\@makechapterhead#1{\bisemutium@makechapterhead{#1}\bisemutiumbanner}%
+      \let\bisemutium@makeschapterhead\@makeschapterhead
+      \def\@makeschapterhead#1{\bisemutium@makeschapterhead{#1}\bisemutiumbanner}}%
+    \@ifundefined{@seccntformat}{}{%
+      \let\bisemutium@seccntformat\@seccntformat
+      \def\@seccntformat#1{\bisemutium@heading{#1}\bisemutium@seccntformat{#1}}}}
+  \def\bisemutium@sidemargin{\ifodd\value{page}\oddsidemargin\else\if@twoside\evensidemargin\else\oddsidemargin\fi\fi}
+  \AddToHook{shipout/background}{%
+    \ifbisemutium@on
+      \put(0pt,-\paperheight){\directlua{bisemutium.page{
+        width = \number\paperwidth, height = \number\paperheight,
+        text_x0 = \number\dimexpr 1in+\hoffset+\bisemutium@sidemargin\relax,
+        text_x1 = \number\dimexpr 1in+\hoffset+\bisemutium@sidemargin+\textwidth\relax,
+        text_y1 = \number\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep\relax,
+        text_y0 = \number\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep-\textheight\relax,
+        page = \the\value{page}, box = \number\ShipoutBox,
+      }}}%
+    \fi}
+\else
+  \PackageWarningNoLine{bisemutium}{needs LuaLaTeX, drawing nothing}
+  \newcommand\bisemutiumsetup[1]{}
+  \newcommand\bisemutiumbanner{}
+  \newcommand\bisemutiumsprig{}
+  \newcommand\bisemutiumheader[1][\bisemutium@header@height]{\par\vspace{#1}}
+  \newcommand\bisemutiumdivider[1][\bisemutium@divider@height]{\par\vspace{#1}}
+  \newcommand\bisemutiummeadow[1][\bisemutium@meadow@height]{\par\vspace{#1}}
+\fi
+\newcommand\bisemutiumpreset[1]{\bisemutiumsetup{preset=#1}}

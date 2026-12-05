@@ -1,0 +1,78 @@
+[config]
+default_to_workspace = false
+skip_core_tasks = true
+
+[tasks.default]
+description = "list tasks"
+command = "cargo"
+args = ["make", "--list-all-steps"]
+
+[tasks.build-release]
+description = "release build"
+command = "cargo"
+args = ["build", "--release"]
+
+[tasks.build-dev]
+description = "optimized build with debug assertions"
+command = "cargo"
+args = ["build", "--profile", "dev-optimized"]
+
+[tasks.check]
+description = "everything CI checks"
+dependencies = ["fmt-check", "typos", "deny", "clippy", "doc", "build-release"]
+
+[tasks.fmt]
+description = "format all files"
+script_runner = "@shell"
+script = """
+cargo fmt
+rustfmt --edition 2024 src/*/*.rs
+stylua tex/bisemutium.lua
+clang-format -i include/bisemutium.h
+taplo fmt
+shfmt -w -i 2 -ln bash packaging/aur/PKGBUILD
+prettier --write --prose-wrap always --print-width 120 README.md
+"""
+
+[tasks.fmt-check]
+description = "check formatting"
+script_runner = "@shell"
+script = """
+cargo fmt --check
+rustfmt --edition 2024 --check src/*/*.rs
+stylua --check tex/bisemutium.lua
+clang-format --dry-run -Werror include/bisemutium.h
+taplo fmt --check
+shfmt -d -i 2 -ln bash packaging/aur/PKGBUILD
+prettier --check --prose-wrap always --print-width 120 README.md
+"""
+
+[tasks.typos]
+description = "spell check"
+command = "typos"
+
+[tasks.deny]
+description = "cargo deny"
+command = "cargo"
+args = ["deny", "check", "licenses", "bans", "sources"]
+
+[tasks.clippy]
+description = "clippy, warnings are errors"
+command = "cargo"
+args = ["clippy", "--release", "--all-targets", "--", "-D", "warnings"]
+
+[tasks.doc]
+description = "rustdoc, warnings are errors"
+env = { RUSTDOCFLAGS = "-D warnings" }
+command = "cargo"
+args = ["doc", "--no-deps"]
+
+[tasks.examples]
+description = "build the example pdfs"
+dependencies = ["build-release"]
+cwd = "examples"
+script_runner = "@shell"
+script = """
+latexmk -quiet demo.tex
+latexmk -quiet try.tex
+"""

@@ -1,0 +1,4 @@
+$pdf_mode = 4;
+$lualatex = 'lualatex --shell-escape %O %S';
+$out_dir = 'build';
+ensure_path('TEXINPUTS', '../tex//');

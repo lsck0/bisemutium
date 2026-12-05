@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{book}
+\usepackage{bisemutium}
+\usepackage{lipsum}
+
+\bisemutiumsetup{seed=7, motif=apollonian+knot, carrier=vine}
+
+\begin{document}
+
+\chapter{Circles}
+\lipsum[1-2]
+\section{Packings}
+\lipsum[3-5]
+\section{Inversion}
+\lipsum[6]
+
+\bisemutiumsetup{motif=penrose+bismuth, carrier=branch,
+  ornament=ground+blooms+butterflies+dragonflies+snails+hopper+stars+rule}
+\chapter{Tilings}
+\lipsum[7]
+\section{Aperiodic Order}
+\lipsum[8-9]
+
+\bisemutiumpreset{garden}
+\chapter{Gardens}
+\lipsum[10]
+\section{Phyllotaxis}
+\lipsum[11]
+
+\bisemutiumdivider
+\lipsum[12]
+
+\bisemutiumpreset{crystal}
+\chapter*{Decorations by Hand}
+\bisemutiumheader[90pt]
+\lipsum[13]
+\bisemutiumdivider[36pt]
+\lipsum[14]
+\bisemutiummeadow[110pt]
+\end{document}
