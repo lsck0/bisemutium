@@ -1,0 +1,13 @@
+% a banner or sprig written into a heading replaces the heading's own mark
+% page 1: banner meadow
+% page 2: sprig meadow
+\documentclass{article}
+\usepackage{bisemutium}
+\usepackage[auto-lang=false]{lipsum}
+\begin{document}
+\section{Banner\bisemutiumbanner}
+\lipsum[1]
+\clearpage
+\section{Sprig}
+\lipsum[2]
+\end{document}

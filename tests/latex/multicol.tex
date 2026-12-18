@@ -1,0 +1,16 @@
+% a sprig sits at the right end of its heading's column, not of the text block
+% page 1: banner sprig
+% inside sprig 0 0 300 842
+\documentclass{book}
+\usepackage[textwidth=400pt]{geometry}
+\usepackage{multicol}
+\setlength\columnsep{20pt}
+\usepackage{bisemutium}
+\usepackage[auto-lang=false]{lipsum}
+\begin{document}
+\chapter{Columns}
+\begin{multicols}{2}
+\section{Left}
+\lipsum[1-3]
+\end{multicols}
+\end{document}

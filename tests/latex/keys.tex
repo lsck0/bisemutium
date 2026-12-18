@@ -1,0 +1,28 @@
+% an invalid value warns and costs only its own key
+% page 1: banner meadow
+% warning seed is a whole number from 0 or random, got -5
+% warning seed is a whole number from 0 or random, got 3.7
+% warning seed is a whole number from 0 or random, got abc
+% warning density is a number from 0 to 1, got 2
+% warning unknown motif `nope`
+% warning unknown carrier `x`
+% warning unknown ornament `y`
+% warning focal is on or none, got `maybe`
+% warning unknown preset `zzz`
+% warning banner level nope is not a heading, know part chapter section subsection subsubsection paragraph subparagraph
+% warning meadow is on or none, got maybe
+% warning sprigsize needs a positive dimension, got -3pt
+% warning meadowmin needs a positive dimension, got x
+% warning unknown key colour, know
+\documentclass{book}
+\usepackage{bisemutium}
+\usepackage[auto-lang=false]{lipsum}
+\bisemutiumsetup{motif=nope, carrier=x, ornament=y, focal=maybe, preset=zzz, seed=-5, seed=3.7, seed=abc, density=2}
+\bisemutiumsetup{motif=nope, banner=section, sprig=none}
+\bisemutiumsetup{banner=chapter+nope, meadow=maybe, sprigsize=-3pt, meadowmin=x, colour=red}
+\begin{document}
+\chapter{Chapter}
+\lipsum[1]
+\section{Section}
+\lipsum[2]
+\end{document}

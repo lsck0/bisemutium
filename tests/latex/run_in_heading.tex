@@ -1,0 +1,14 @@
+% a run-in heading ends with its own text, so neither its body nor later paragraphs get its sprig
+% page 1: sprig
+% page 3: meadow
+\documentclass{article}
+\usepackage[sprig=paragraph]{bisemutium}
+\usepackage[auto-lang=false]{lipsum}
+\begin{document}
+\section{Section}
+\lipsum[1]
+\paragraph{Short.} Body text.
+\paragraph{Run in.} \lipsum[2]
+
+\lipsum[3-12]
+\end{document}

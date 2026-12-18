@@ -1,0 +1,16 @@
+% a heading right after a paragraph, with no blank line between, marks only itself and not the paragraph's last line
+% page 1: banner meadow
+% page 3: banner sprig
+\documentclass{book}
+\usepackage{bisemutium}
+\usepackage[auto-lang=false]{lipsum}
+\begin{document}
+\chapter{Open}
+\lipsum[1-2]
+The last words of a paragraph still open when the next chapter starts, long enough to wrap onto a second line.
+\chapter{Next}
+\lipsum[3-4]
+The last words of a paragraph still open when the next section starts, long enough to wrap onto a second line.
+\section{Section}
+\lipsum[5]
+\end{document}

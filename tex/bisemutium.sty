@@ -1,0 +1,59 @@
+\NeedsTeXFormat{LaTeX2e}[2021/06/01]
+\ProvidesPackage{bisemutium}[2026/12/17 v1.1 mathematical flowers in the empty parts of a page]
+
+% every option is a key of \bisemutiumsetup, a bare word a preset: \usepackage[garden, seed=3]{bisemutium}
+\def\bisemutium@options{}
+\DeclareOption*{\edef\bisemutium@options{\bisemutium@options,\CurrentOption}}
+\ProcessOptions\relax
+
+\RequirePackage{iftex}
+\def\bisemutium@header@height{80pt}
+\def\bisemutium@divider@height{40pt}
+\def\bisemutium@meadow@height{120pt}
+
+\ifluatex
+  \directlua{bisemutium = dofile(kpse.find_file("bisemutium.lua", "tex"))}
+  \let\bisemutium@lua\directlua
+  % a heading is whatever runs from a sectioning command to \@afterheading, which the standard classes, KOMA-Script,
+  % memoir and titlesec all call: the Lua side tags its nodes and marks its last line, so no class needs patching
+  \def\bisemutium@hook#1#2{\AddToHook{cmd/#1/before}{\directlua{bisemutium.heading("#2")}}}
+  \@for\bisemutium@level:=part,chapter,section,subsection,subsubsection,paragraph,subparagraph\do{%
+    \edef\bisemutium@level{{\bisemutium@level}{\bisemutium@level}}\expandafter\bisemutium@hook\bisemutium@level}
+  \bisemutium@hook{addpart}{part}
+  \bisemutium@hook{addchap}{chapter}
+  \bisemutium@hook{addsec}{section}
+  \AddToHook{cmd/@afterheading/before}{\directlua{bisemutium.heading_end()}}
+  % a run-in heading never reaches \@afterheading: its text is \@svsechd, which the classes and titlesec typeset at the
+  % start of the next paragraph, so the heading ends right after it
+  \AddToHook{para/begin}{\if@noskipsec
+    \expandafter\def\expandafter\@svsechd\expandafter{\@svsechd\directlua{bisemutium.heading_end()}}\fi}
+  \def\bisemutium@sidemargin{\ifodd\value{page}\oddsidemargin\else\if@twoside\evensidemargin\else\oddsidemargin\fi\fi}
+  \AddToHook{shipout/background}{%
+    \put(0pt,-\paperheight){\directlua{bisemutium.page{
+      width = \number\paperwidth, height = \number\paperheight,
+      text_x0 = \number\dimexpr 1in+\hoffset+\bisemutium@sidemargin\relax,
+      text_x1 = \number\dimexpr 1in+\hoffset+\bisemutium@sidemargin+\textwidth\relax,
+      text_y1 = \number\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep\relax,
+      text_y0 = \number\dimexpr\paperheight-1in-\voffset-\topmargin-\headheight-\headsep-\textheight\relax,
+      page = \the\value{page}, box = \number\ShipoutBox,
+    }}}}
+\else
+  \PackageWarningNoLine{bisemutium}{needs LuaLaTeX with --shell-escape, drawing nothing}
+  % the macros keep their spacing, so a document breaks its pages the same under every engine
+  \let\bisemutium@lua\@gobble
+\fi
+
+\newcommand\bisemutiumsetup[1]{\bisemutium@lua{bisemutium.setup("\luaescapestring{\detokenize{#1}}")}}
+\newcommand\bisemutiumpreset[1]{\bisemutiumsetup{preset=#1}}
+\protected\def\bisemutiumoff{\bisemutium@lua{bisemutium.switch(false)}}
+\protected\def\bisemutiumon{\bisemutium@lua{bisemutium.switch(true)}}
+\protected\def\bisemutiumbanner{\bisemutium@lua{bisemutium.mark("banner")}\nobreak}
+\protected\def\bisemutiumsprig{\bisemutium@lua{bisemutium.mark("sprig")}}
+% the skip before an area is where a page may break, so an area too tall for the page moves on alone
+\protected\def\bisemutium@area#1#2{\par\addvspace\medskipamount\nointerlineskip
+  \vbox to\dimexpr#2\relax{\hbox{\bisemutium@lua{bisemutium.mark("#1", \number\linewidth, \number\dimexpr#2\relax)}}\vss}%
+  \par\addvspace\medskipamount}
+\newcommand\bisemutiumheader[1][\bisemutium@header@height]{\bisemutium@area{header}{#1}}
+\newcommand\bisemutiumdivider[1][\bisemutium@divider@height]{\bisemutium@area{divider}{#1}}
+\newcommand\bisemutiummeadow[1][\bisemutium@meadow@height]{\bisemutium@area{meadow}{#1}}
+\expandafter\bisemutiumsetup\expandafter{\bisemutium@options}

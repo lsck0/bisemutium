@@ -1,0 +1,13 @@
+% titlesec's run-in headings end with their own text too
+% page 1: meadow
+\documentclass{article}
+\usepackage{titlesec}
+\titleformat{\section}[runin]{\bfseries}{\thesection}{1em}{}[.]
+\usepackage{bisemutium}
+\usepackage[auto-lang=false]{lipsum}
+\begin{document}
+\section{Run In}
+\lipsum[1]
+\section{Another}
+\lipsum[2-4]
+\end{document}

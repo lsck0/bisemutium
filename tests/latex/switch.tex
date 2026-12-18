@@ -1,0 +1,21 @@
+% \bisemutiumoff and \bisemutiumon count where they are written, not where the page ships out
+% page 3: banner meadow
+% page 7: banner meadow
+\documentclass{book}
+\usepackage{bisemutium}
+\usepackage[auto-lang=false]{lipsum}
+\bisemutiumoff
+\begin{document}
+\chapter{Off From The Preamble}
+\lipsum[1]
+\bisemutiumon
+\chapter{On}
+\lipsum[1]
+\bisemutiumoff
+\chapter{Off}
+\lipsum[2-6]
+\bisemutiumon
+\chapter{On Again}
+\lipsum[7]
+\bisemutiumoff
+\end{document}
